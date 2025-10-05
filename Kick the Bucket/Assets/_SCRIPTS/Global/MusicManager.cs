@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
+using UnityEngine.UI;
 
 public enum SongName
 {
@@ -20,7 +22,11 @@ public class MusicManager : Singleton<MusicManager>
         public float StartSeconds => startBeats * 60f / Mathf.Max(1f, bpm);
         public float EndSeconds => endBeats * 60f / Mathf.Max(1f, bpm);
     }
-
+    [SerializeField] private AudioMixerGroup musicOutput;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private AudioMixerGroup sfxOutput;
+    [SerializeField] private Slider sfxSlider;
+    [SerializeField] private AnimationCurve volScaling;
     [SerializeField] private Song[] songs;
     [SerializeField] private float dspLead = 0.05f; // scheduling lead-time so PlayScheduled works cleanly
 
@@ -68,6 +74,7 @@ public class MusicManager : Singleton<MusicManager>
         var src = go.AddComponent<AudioSource>();
 
         src.clip = song.track;
+        src.outputAudioMixerGroup = musicOutput;
         src.playOnAwake = false;
         src.loop = false;
         src.spatialBlend = 0f;
@@ -154,7 +161,14 @@ public class MusicManager : Singleton<MusicManager>
         if (src.isPlaying) src.Stop();
         Destroy(src.gameObject);
     }
-
+    public void UpdateMusicVol()
+    {
+        musicOutput.audioMixer.SetFloat("volume", volScaling.Evaluate(musicSlider.value));
+    }
+    public void UpdateSFXVol()
+    {
+        sfxOutput.audioMixer.SetFloat("volume", volScaling.Evaluate(sfxSlider.value));
+    }
     private void OnDisable()
     {
         foreach (var src in liveSources.ToArray())

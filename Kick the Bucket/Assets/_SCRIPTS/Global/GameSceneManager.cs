@@ -9,7 +9,7 @@ public class GameSceneManager : Singleton<GameSceneManager>
     [SerializeField] private GameObject levelSelect;
     [SerializeField] private Animator levelSelectAnim;
     [SerializeField] private TMP_InputField levelText;
-    private int levelIndex;
+    public int levelIndex;
     protected override void Awake()
     {
         DontDestroyOnLoad(gameObject);
@@ -33,18 +33,29 @@ public class GameSceneManager : Singleton<GameSceneManager>
     {
         yield return null;
 
-        PInputManager.root.actions[PlayerActionType.Reload].bAction += () =>
-        {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-        };
-
+        PInputManager.root.actions[PlayerActionType.Reload].bAction += ReloadLevel;
         PInputManager.root.actions[PlayerActionType.Menu].bAction += ToggleMenu;
         PInputManager.root.actions[PlayerActionType.Close].bAction += SetLevel;
 
+        if (LevelManager.root == null) yield break;
+        
         LevelManager.root.LoadedLevelIndex = levelIndex;
         LevelManager.root.LoadCurrentLevel();
     }
-    private void ToggleMenu()
+    public void LoadLevel()
+    {
+        levelIndex = 0;
+        SceneManager.LoadScene("Levels");
+    }
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
+    public void ReloadLevel()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+    public void ToggleMenu()
     {
         if (!levelSelect.activeInHierarchy)
         {

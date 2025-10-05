@@ -10,6 +10,7 @@ public class Fan : MonoBehaviour
     [SerializeField] private AnimationCurve lerpCurve;
     private bool direction;
     private float timer;
+
     public Vector2 GetForceVector() => -transform.up * blowForce;
 
     void OnTriggerStay2D(Collider2D col)
@@ -25,26 +26,34 @@ public class Fan : MonoBehaviour
         if (!oscillating) return;
 
         timer += Time.deltaTime * oscSpeed;
+        float t = lerpCurve.Evaluate(timer);
 
         if (direction)
         {
-            transform.localEulerAngles = Vector3.forward * Mathf.Lerp(minAngle, maxAngle, lerpCurve.Evaluate(timer));
+            transform.localEulerAngles = Vector3.forward * Mathf.Lerp(minAngle, maxAngle, t);
 
-            if (transform.localEulerAngles.z >= maxAngle)
+            if (NormalizeAngle(transform.localEulerAngles.z) >= maxAngle)
             {
-                direction = !direction;
+                direction = false;
                 timer = 0;
             }
         }
         else
         {
-            transform.localEulerAngles = Vector3.forward * Mathf.Lerp(maxAngle, minAngle, lerpCurve.Evaluate(timer));
+            transform.localEulerAngles = Vector3.forward * Mathf.Lerp(maxAngle, minAngle, t);
 
-            if (transform.localEulerAngles.z <= minAngle)
+            if (NormalizeAngle(transform.localEulerAngles.z) <= minAngle)
             {
-                direction = !direction;
+                direction = true;
                 timer = 0;
             }
         }
+    }
+
+    private float NormalizeAngle(float angle)
+    {
+        // Converts 0–360 to -180–180
+        if (angle > 180f) angle -= 360f;
+        return angle;
     }
 }
